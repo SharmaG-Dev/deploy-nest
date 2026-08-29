@@ -6,6 +6,8 @@ import { MessageSender } from '@prisma/client';
 import { ChatMessage } from '../types';
 import { AiToolRegistry } from '../ai-tools/ai-tool.registry';
 import { AiToolContext } from '../ai-tools/ai-tool.types';
+import { z } from 'zod';
+import { ManifestSchema } from '../deployments/manifest/manifest.schema';
 
 @Injectable()
 export class AiService {
@@ -13,7 +15,11 @@ export class AiService {
 
   constructor(private readonly registry: AiToolRegistry) {}
 
-  async getChatResponse(messages: ChatMessage[], systemPrompt?: string, context?: AiToolContext): Promise<string | null> {
+  async getChatResponse(
+    messages: ChatMessage[], 
+    systemPrompt?: string, 
+    context?: AiToolContext
+  ): Promise<{ response: string; toolCalls: { toolName: string; args: any; result: any }[] } | null> {
     const langChainMessages: BaseMessage[] = messages.map((msg) => {
       if (msg.sender === MessageSender.SYSTEM) return new SystemMessage(msg.content);
       if (msg.sender === MessageSender.AI) return new AIMessage(msg.content);
@@ -44,6 +50,7 @@ export class AiService {
       
       let toolCallCount = 0;
       const MAX_TOOL_CALLS = 10;
+      const executedToolCalls: { toolName: string; args: any; result: any }[] = [];
 
       while (response.tool_calls && response.tool_calls.length > 0 && toolCallCount < MAX_TOOL_CALLS) {
         toolCallCount++;
@@ -52,6 +59,12 @@ export class AiService {
         for (const toolCall of response.tool_calls) {
           const toolResult = await this.registry.execute(toolCall.name, toolCall.args, context!);
           
+          executedToolCalls.push({
+            toolName: toolCall.name,
+            args: toolCall.args,
+            result: toolResult.success ? toolResult.data : { error: toolResult.error }
+          });
+
           const contentStr = toolResult.success 
             ? JSON.stringify(toolResult.data) 
             : JSON.stringify({ error: toolResult.error });
@@ -65,10 +78,46 @@ export class AiService {
         response = await modelWithTools.invoke(langChainMessages);
       }
 
-      return response.content.toString();
+      return {
+        response: response.content.toString(),
+        toolCalls: executedToolCalls,
+      };
     } catch (error) {
       this.logger.error('AI Error:', error);
       return null; 
+    }
+  }
+
+
+
+  async analyzeProjectRequirements(tree: string, criticalFilesStr: string) {
+    const modelWithStructuredOutput = chatModel.withStructuredOutput(ManifestSchema);
+    
+    const prompt = `Analyze this project structure and critical files. 
+Return a strictly formatted JSON object matching the provided schema.
+
+RULES:
+1. Prioritize existing configuration (package.json, composer.json, requirements.txt, Dockerfile) over inventing commands.
+2. If official build scripts exist (e.g. "build": "next build"), use them: command: "npm", args: ["run", "build"].
+3. DO NOT use shell operators like |, >, &, ; in commands or args.
+4. The start command MUST run in the foreground and bind to 0.0.0.0.
+
+Project Tree:
+${tree}
+
+Critical Files:
+${criticalFilesStr}
+`;
+
+    try {
+      const response = await modelWithStructuredOutput.invoke([
+        new SystemMessage("You are an expert deployment planner. Extract precise configuration metadata and deployment commands from the codebase."),
+        new HumanMessage(prompt)
+      ]);
+      return response;
+    } catch (e) {
+      this.logger.error('Failed to analyze project requirements:', e);
+      throw e;
     }
   }
 }

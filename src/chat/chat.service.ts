@@ -22,7 +22,10 @@ export class ChatService {
     if (!deployment) throw new NotFoundException('Deployment not found');
 
     return this.prisma.message.findMany({
-      where: { deploymentId },
+      where: { 
+        deploymentId,
+        sender: { not: MessageSender.SYSTEM }
+      },
       include: { attachments: true },
       orderBy: { createdAt: 'asc' },
     });
@@ -44,7 +47,7 @@ export class ChatService {
       fileType = file.mimetype;
     }
 
-    // Save user message
+    
     const userMessage = await this.prisma.message.create({
       data: {
         deploymentId,
@@ -61,18 +64,20 @@ export class ChatService {
       include: { attachments: true },
     });
 
-    // Fetch previous messages for context
+    
     const history = await this.prisma.message.findMany({
       where: { deploymentId },
-      orderBy: { createdAt: 'asc' },
+      orderBy: { createdAt: 'desc' },
+      take: 20,
     });
+    history.reverse();
 
-    // 1. Check if we have project manifest
+    
     const manifestContext = deployment.projectManifest 
-      ? `\n\n### Project Context (Manifest) ###\n${deployment.projectManifest}` 
+      ? `\n\n### Project Context (Manifest) ###\n${JSON.stringify(deployment.projectManifest, null, 2)}` 
       : '';
 
-    // 2. Query Vector DB for relevant code chunks if content exists
+    
     let ragContext = '';
     if (dto.content) {
       const relevantDocs = await this.vectorDb.similaritySearch(deploymentId, dto.content, 4);
@@ -81,25 +86,60 @@ export class ChatService {
       }
     }
 
-    const systemPrompt = `You are an expert AI deployment assistant. You are helping to deploy the project "${deployment.project.name}". Respond nicely to the user and guide them through deployment or answer questions based on the codebase context provided. 
-CRITICAL RULES:
-- You are running inside an Ubuntu Docker container as the root user. Do NOT use "sudo" in any of your terminal commands (e.g., use "apt-get install redis-server" instead of "sudo apt-get install redis-server").
-- If the user asks to install a package, execute the command directly using the execute_terminal_command tool.
+    const systemPrompt = `
+You are an expert AI DevOps and deployment assistant. You are responsible for deploying the user's project into an isolated Docker container.
+The user will provide their code (via zip or github). You have tools to analyze the project, get its details, execute terminal commands inside its container, and save secrets.
+
+Deployment ID: ${deploymentId}
+Project ID: ${deployment.projectId}
+Project Name: ${deployment.project.name}
+Current Deployment Status: ${deployment.status}
+
+IMPORTANT RULES:
+1. You MUST rely on the provided Project Context (Manifest) to understand the project architecture.
+2. ONLY ask the user for environment variables that are explicitly declared as "required: true" in the manifest's envVars array. Do not ask for generic variables (like DATABASE_URL or API_KEY) unless they are required.
+3. If no required variables exist, proceed directly to start_deployment.
+4. When the user provides a secret/environment variable, immediately use the 'save_deployment_secret' tool to securely save it. Do NOT repeat the secret value back to the user in the chat response. Instead, confirm it was saved securely.
+5. ONCE ALL REQUIRED CONFIGURATION IS GATHERED AND SAVED: You MUST autonomously call the 'start_deployment' tool. Do not ask the user if they want to start it, just start it!
+6. The 'start_deployment' tool will handle injecting the secrets into a .env file and deploying based on the manifest. Do not try to run these commands yourself via execute_terminal_command.
+7. If the user explicitly asks to stop the deployment, use the 'stop_deployment' tool.
+8. If the user explicitly asks to restart, use the 'restart_deployment' tool.
+9. If a deployment fails (status becomes FAILED), use 'execute_terminal_command' to read logs from /workspace/app.log and help the user debug.
+10. Use 'search_web' if you are unsure about the deployment process for a specific framework. Always prioritize official documentation.
+11. Keep your responses concise, friendly, and helpful.
 
 ${manifestContext}${ragContext}`;
 
-    const aiResponseText = await this.aiService.getChatResponse(history, systemPrompt, {
+    const aiResult = await this.aiService.getChatResponse(history, systemPrompt, {
       userId,
       projectId: deployment.projectId,
       deploymentId
     });
     
-    if (aiResponseText) {
+    if (aiResult) {
+      if (aiResult.toolCalls && aiResult.toolCalls.length > 0) {
+        for (const call of aiResult.toolCalls) {
+          let resultStr = JSON.stringify(call.result);
+          if (call.toolName === 'save_deployment_secret') {
+            resultStr = '{"message": "Secret securely saved and redacted from history"}';
+          } else if (resultStr && resultStr.length > 1000) {
+            resultStr = resultStr.substring(0, 1000) + '... [Truncated for brevity]';
+          }
+          await this.prisma.message.create({
+            data: {
+              deploymentId,
+              sender: MessageSender.SYSTEM,
+              content: `[System] Tool '${call.toolName}' executed.\nResult: ${resultStr}`,
+            }
+          });
+        }
+      }
+
       const aiMessage = await this.prisma.message.create({
         data: {
           deploymentId,
           sender: MessageSender.AI,
-          content: aiResponseText,
+          content: aiResult.response,
         },
         include: { attachments: true },
       });

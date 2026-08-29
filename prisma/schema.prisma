@@ -9,16 +9,20 @@ generator client {
 
 datasource db {
   provider = "postgresql"
-  // url      = env("DATABASE_URL")
 }
 
 enum DeploymentStatus {
   PENDING
-  CREATING
-  DOWNLOADING
+  UPLOADING
   EXTRACTING
+  ANALYZING
+  CONFIGURATION_REQUIRED
+  CONFIGURED
+  DEPLOYING
+  BUILDING
   STARTING
-  READY
+  HEALTH_CHECKING
+  RUNNING
   STOPPING
   STOPPED
   FAILED
@@ -64,28 +68,44 @@ model Project {
 }
 
 model Deployment {
-  id              String           @id @default(uuid())
+  id              String             @id @default(uuid())
   projectId       String
-  project         Project          @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  project         Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
   userId          String
-  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
-  status          DeploymentStatus @default(PENDING)
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status          DeploymentStatus   @default(PENDING)
   logs            String?
   commitHash      String?
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
   messages        Message[]
-  ingestionStatus IngestionStatus  @default(PENDING)
-  projectManifest String?          @db.Text
+  ingestionStatus IngestionStatus    @default(PENDING)
+  projectManifest Json?
   containerId     String?
   containerName   String?
   errorMessage    String?
   startedAt       DateTime?
   stoppedAt       DateTime?
+  secrets         DeploymentSecret[]
+  port            Int?
+  deployedUrl     String?
+  deploymentLogs  DeploymentLog[]
 
   @@index([projectId])
   @@index([containerId])
   @@map("deployments")
+}
+
+model DeploymentLog {
+  id           String     @id
+  deploymentId String
+  message      String
+  timestamp    DateTime
+
+  deployment   Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+
+  @@index([deploymentId, timestamp])
+  @@map("deployment_logs")
 }
 
 enum MessageSender {
@@ -116,4 +136,17 @@ model Attachment {
   createdAt DateTime @default(now())
 
   @@map("attachments")
+}
+
+model DeploymentSecret {
+  id           String     @id @default(uuid())
+  deploymentId String
+  deployment   Deployment @relation(fields: [deploymentId], references: [id], onDelete: Cascade)
+  key          String
+  value        String
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@unique([deploymentId, key])
+  @@map("deployment_secrets")
 }

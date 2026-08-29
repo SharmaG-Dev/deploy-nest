@@ -37,6 +37,10 @@ export class ProjectsService {
     return this.prisma.project.findMany({
       where: { userId },
       include: {
+        deployments: {
+          orderBy: { createdAt: 'desc' },
+          take: 1,
+        },
         _count: {
           select: { deployments: true },
         },

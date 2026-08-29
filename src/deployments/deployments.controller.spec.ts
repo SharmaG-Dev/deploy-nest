@@ -72,7 +72,7 @@ describe('DeploymentsController', () => {
   });
 
   it('should call updateStatus', async () => {
-    const dto = { status: DeploymentStatus.READY };
+    const dto = { status: DeploymentStatus.RUNNING };
     mockDeploymentsService.updateStatus.mockResolvedValue({ id: 'd1' });
     const result = await controller.updateStatus('u1', 'd1', dto);
     expect(service.updateStatus).toHaveBeenCalledWith('d1', 'u1', dto);

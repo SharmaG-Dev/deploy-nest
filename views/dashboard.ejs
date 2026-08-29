@@ -227,6 +227,13 @@
                                 <svg class="h-4 w-4 text-gray-500 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
                                 Branch: <span class="font-medium text-gray-200">${escapeHtml(p.branch)}</span>
                             </div>
+                            
+                            ${p.deployments && p.deployments.length > 0 && p.deployments[0].deployedUrl ? 
+                                `<div class="flex items-center text-sm text-brand-400 gap-2 mt-2">
+                                    <svg class="h-4 w-4 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
+                                    <a href="${p.deployments[0].deployedUrl}" target="_blank" class="hover:underline truncate">${p.deployments[0].deployedUrl}</a>
+                                </div>` : ''
+                            }
                         </div>
                     </div>
                     

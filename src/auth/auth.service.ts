@@ -113,7 +113,7 @@ export class AuthService {
         { sub: userId, email },
         {
           secret: ENV.JWT_ACCESS_SECRET,
-          expiresIn: '15m',
+          expiresIn: '7d',
         },
       ),
       this.jwtService.signAsync(

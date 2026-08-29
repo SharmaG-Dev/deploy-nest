@@ -100,13 +100,13 @@ describe('DeploymentsService', () => {
     mockPrismaService.deployment.findFirst.mockResolvedValue({ id: 'd1' });
     mockPrismaService.deployment.update.mockResolvedValue({
       id: 'd1',
-      status: DeploymentStatus.READY,
+      status: DeploymentStatus.RUNNING,
     });
     const result = await service.updateStatus('d1', 'u1', {
-      status: DeploymentStatus.READY,
+      status: DeploymentStatus.RUNNING,
     });
     expect(prisma.deployment.update).toHaveBeenCalled();
-    expect(result.status).toEqual(DeploymentStatus.READY);
+    expect(result.status).toEqual(DeploymentStatus.RUNNING);
   });
 
   it('should remove a deployment', async () => {

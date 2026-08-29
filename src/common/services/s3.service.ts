@@ -51,11 +51,7 @@ export class S3Service {
         Bucket: bucket,
         Key: key,
       });
-      let url = await getSignedUrl(s3Client, command, { expiresIn: 900 });
-      if (url.includes('localhost')) {
-        url = url.replace('localhost', 'host.docker.internal');
-      }
-
+      const url = await getSignedUrl(s3Client, command, { expiresIn: 900 });
       return url;
     } catch (error) {
       this.logger.error(`Failed to generate presigned URL: ${error.message}`);

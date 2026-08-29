@@ -10,6 +10,11 @@ import { ENV } from './config/env.config';
 async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule);
 
+  app.enableCors({
+    origin: true,
+    credentials: true,
+  });
+
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,
@@ -17,9 +22,6 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
     }),
   );
-
-  app.setBaseViewsDir(join(process.cwd(), 'views'));
-  app.setViewEngine('ejs');
 
   app.enableShutdownHooks();
 

@@ -37,7 +37,7 @@ describe('CryptoService', () => {
     it('should fail to decrypt with tampered ciphertext', () => {
       const encrypted = service.encrypt('test');
       const [iv] = encrypted.split(':');
-      // Produce a tampered ciphertext of the same length
+      
       const tampered = `${iv}:00000000000000000000000000000000`;
 
       expect(() => service.decrypt(tampered)).toThrow();

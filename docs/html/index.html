@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Production AI Cloud Platform — Modular Monolith Master Reference</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        brand: { 50: '#eef2ff', 100: '#e0e7ff', 200: '#c7d2fe', 300: '#a5b4fc', 400: '#818cf8', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca', 800: '#3730a3', 900: '#312e81', 950: '#1e1b4b' },
+                        surface: { 700: '#1c2230', 800: '#121622', 850: '#0d111a', 900: '#080b10', 950: '#040608' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #080b10; }
+        ::-webkit-scrollbar-thumb { background: #1f2638; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #4f46e5; }
+        .glass-panel { background: rgba(13, 17, 26, 0.9); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.08); }
+        .code-box { background: #040609; border: 1px solid rgba(255, 255, 255, 0.08); font-family: 'JetBrains Mono', monospace; }
+        .service-nav-btn.active { background: #4f46e5 !important; color: #ffffff !important; font-weight: 600; box-shadow: 0 0 16px -2px rgba(79, 70, 229, 0.5); }
+        .main-tab-btn.active { background: rgba(99, 102, 241, 0.2) !important; color: #a5b4fc !important; border-color: #6366f1 !important; }
+    </style>
+</head>
+<body class="bg-surface-950 text-gray-200 antialiased selection:bg-brand-500 selection:text-white min-h-screen flex flex-col">
+
+    <!-- Top Navigation Header -->
+    <header class="sticky top-0 z-50 glass-panel border-b border-white/5 px-4 lg:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 via-indigo-500 to-cyan-400 flex items-center justify-center text-white font-bold shadow-lg shadow-brand-500/25 ring-1 ring-white/20">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            </div>
+            <div>
+                <div class="text-sm font-bold text-white tracking-tight flex items-center gap-2">
+                    Universal AI Cloud Platform — Monolith Encyclopedia
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-300 font-mono border border-brand-500/30">v1.0 Ready</span>
+                </div>
+                <div class="text-[11px] text-gray-400">Deep 12-Point Analysis for Every Single Service in `src/`</div>
+            </div>
+        </div>
+
+        <!-- Top Main Category Tabs -->
+        <div class="flex items-center gap-1.5 bg-surface-900 p-1 rounded-xl border border-white/10 text-xs overflow-x-auto">
+            <button onclick="setMainCategory('services')" id="tab-btn-services" class="main-tab-btn active px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white border border-transparent transition-all whitespace-nowrap">
+                📦 Modular Services (Deep 12-Point)
+            </button>
+            <button onclick="setMainCategory('blueprint')" id="tab-btn-blueprint" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white border border-transparent transition-all whitespace-nowrap">
+                🗺️ Global Blueprint & Lifecycle
+            </button>
+            <button onclick="setMainCategory('records')" id="tab-btn-records" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white border border-transparent transition-all whitespace-nowrap">
+                📊 Database Records State Machine
+            </button>
+            <button onclick="setMainCategory('production')" id="tab-btn-production" class="main-tab-btn px-3.5 py-1.5 rounded-lg text-gray-400 hover:text-white border border-transparent transition-all whitespace-nowrap">
+                🚀 Production Hardening & Scaling
+            </button>
+        </div>
+    </header>
+
+    <div class="flex-1 flex max-w-[1700px] w-full mx-auto">
+        
+        <!-- Left Sidebar: Service Selector -->
+        <aside id="services-sidebar" class="w-80 shrink-0 sticky top-[61px] h-[calc(100vh-61px)] overflow-y-auto p-4 border-r border-white/5 bg-surface-900/80 text-xs space-y-4">
+            <div>
+                <input type="text" id="service-search-input" placeholder="Filter 20+ services..." onkeyup="filterSidebarServices()" class="w-full bg-surface-950 border border-white/10 text-xs text-white rounded-lg px-3 py-2 focus:outline-none focus:border-brand-500 font-mono mb-2">
+            </div>
+
+            <!-- Group 1: Container Orchestration & Ingress -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">Docker & Networking</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('docker-service')" class="service-nav-btn active w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="docker-service">
+                        <span>🐳</span> DockerService (Dockerode)
+                    </button>
+                    <button onclick="selectService('traefik-proxy')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="traefik-proxy">
+                        <span>🔀</span> Traefik Dynamic Ingress
+                    </button>
+                    <button onclick="selectService('deployment-url')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="deployment-url">
+                        <span>🌐</span> DeploymentUrlService
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 2: Deployments & Strategy Pipeline -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">Deployment Engine</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('deployments-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="deployments-service">
+                        <span>📋</span> DeploymentsService & Controller
+                    </button>
+                    <button onclick="selectService('deployment-processor')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="deployment-processor">
+                        <span>⚙️</span> DeploymentProcessor (Worker)
+                    </button>
+                    <button onclick="selectService('universal-strategy')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="universal-strategy">
+                        <span>🛡️</span> UniversalDeploymentStrategy
+                    </button>
+                    <button onclick="selectService('security-validator')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="security-validator">
+                        <span>🔒</span> ManifestSecurityValidator
+                    </button>
+                    <button onclick="selectService('pipeline-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="pipeline-service">
+                        <span>🏗️</span> DeploymentPipelineService
+                    </button>
+                    <button onclick="selectService('secrets-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="secrets-service">
+                        <span>🔑</span> SecretsService (.env Injector)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 3: Real-Time WebSockets & Terminal -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">WebSockets & Logs</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('deployments-gateway')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="deployments-gateway">
+                        <span>💻</span> DeploymentsGateway (xterm.js)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 4: Ingestion & Vector RAG -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">Ingestion & Vector RAG</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('ingestion-processor')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="ingestion-processor">
+                        <span>📦</span> IngestionProcessor (BullMQ)
+                    </button>
+                    <button onclick="selectService('project-parser')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="project-parser">
+                        <span>🌳</span> ProjectParserService
+                    </button>
+                    <button onclick="selectService('vector-db')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="vector-db">
+                        <span>🧠</span> VectorDbService (ChromaDB)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 5: AI Reasoning & Agentic Tools -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">AI Engine & Tools</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('ai-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="ai-service">
+                        <span>🤖</span> AiService (Manifest Zod)
+                    </button>
+                    <button onclick="selectService('ai-tools-registry')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="ai-tools-registry">
+                        <span>🛠️</span> AiToolRegistry (Dynamic Engine)
+                    </button>
+                    <button onclick="selectService('chat-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="chat-service">
+                        <span>💬</span> ChatService & Pair Programmer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 6: Database & Storage -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">Data & Storage</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('prisma-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="prisma-service">
+                        <span>🗄️</span> PrismaService & PostgreSQL 15
+                    </button>
+                    <button onclick="selectService('s3-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="s3-service">
+                        <span>📦</span> S3Service (MinIO / S3 SDK)
+                    </button>
+                    <button onclick="selectService('redis-module')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="redis-module">
+                        <span>⚡</span> Redis & BullMQ Module
+                    </button>
+                </div>
+            </div>
+
+            <!-- Group 7: Auth & Security -->
+            <div>
+                <div class="text-[10px] font-semibold text-gray-400 uppercase tracking-wider mb-1.5 px-2">Auth & Security</div>
+                <div class="space-y-1">
+                    <button onclick="selectService('auth-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="auth-service">
+                        <span>🔑</span> AuthService & AuthGuard
+                    </button>
+                    <button onclick="selectService('crypto-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="crypto-service">
+                        <span>🔐</span> CryptoService (AES-256-CBC)
+                    </button>
+                    <button onclick="selectService('users-service')" class="service-nav-btn w-full text-left flex items-center gap-2 px-3 py-2 rounded-lg text-gray-300 hover:bg-white/5 transition-all" data-service="users-service">
+                        <span>👤</span> UsersService
+                    </button>
+                </div>
+            </div>
+
+        </aside>
+
+        <!-- Dynamic Main Content Pane -->
+        <main class="flex-1 p-6 lg:p-10 max-w-5xl overflow-y-auto" id="main-display-area">
+            
+            <!-- SECTION 1: SERVICES DEEP DIVE (Populated Dynamically) -->
+            <div id="view-services" class="main-view space-y-8">
+                <div id="service-card-target"></div>
+            </div>
+
+            <!-- SECTION 2: END-TO-END BLUEPRINT & LIFECYCLE -->
+            <div id="view-blueprint" class="main-view hidden space-y-8">
+                <div class="glass-panel p-6 lg:p-8 rounded-2xl border border-white/5 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-xs font-semibold">
+                        <span>🗺️</span> Global Architectural Blueprint
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">End-to-End System Lifecycle & Execution Flow</h2>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Detailed breakdown of how an uploaded archive moves through MinIO, BullMQ, AST parsing, ChromaDB, OpenAI structured planning, Dockerode container isolation, Traefik edge routing, and live WebSocket streaming.
+                    </p>
+                </div>
+
+                <div class="space-y-4 font-mono text-xs">
+                    <!-- Phase 1 -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-l-brand-500 space-y-2">
+                        <div class="flex items-center justify-between font-sans">
+                            <span class="text-brand-400 font-bold uppercase tracking-wider text-xs">Phase 1: Ingestion & Upload</span>
+                            <span class="px-2 py-0.5 rounded bg-surface-900 text-gray-400 text-[10px]">HTTP Multipart</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white font-sans">User uploads project ZIP to `/projects`</h3>
+                        <p class="text-gray-400 font-sans text-xs">1. <code>ProjectsController</code> passes ZIP stream to <code>S3Service.uploadFile()</code>.<br>2. S3 bucket <code>lets-deploy</code> stores the archive.<br>3. Prisma creates <code>Project</code> & <code>Deployment</code> records with status <code>PENDING</code>.<br>4. <code>IngestionService</code> enqueues job into BullMQ <code>ingestion</code> queue.</p>
+                        <div class="text-[11px] text-brand-300 bg-surface-950 p-2.5 rounded-lg">
+                            Payload: { deploymentId: "a9b4a1d6-4314-...", s3Url: "lets-deploy/project-123.zip" }
+                        </div>
+                    </div>
+
+                    <!-- Phase 2 -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-l-amber-500 space-y-2">
+                        <div class="flex items-center justify-between font-sans">
+                            <span class="text-amber-400 font-bold uppercase tracking-wider text-xs">Phase 2: AST Traversal & ChromaDB Indexing</span>
+                            <span class="px-2 py-0.5 rounded bg-surface-900 text-gray-400 text-[10px]">BullMQ Worker</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white font-sans">`IngestionProcessor` unpacks code & builds Vector RAG</h3>
+                        <p class="text-gray-400 font-sans text-xs">1. Downloads ZIP to local scratch directory.<br>2. <code>ProjectParserService</code> parses file structure, ignoring <code>node_modules</code>, <code>.git</code>, <code>dist</code>.<br>3. <code>VectorDbService</code> slices files into 1000-char chunks via <code>RecursiveCharacterTextSplitter</code>.<br>4. Pushes high-dimensional embeddings to ChromaDB collection <code>deployment_<id></code>.</p>
+                        <div class="text-[11px] text-amber-300 bg-surface-950 p-2.5 rounded-lg">
+                            Chroma Collection: deployment_a9b4a1d6... (24 vector chunks stored for RAG)
+                        </div>
+                    </div>
+
+                    <!-- Phase 3 -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-l-cyan-500 space-y-2">
+                        <div class="flex items-center justify-between font-sans">
+                            <span class="text-cyan-400 font-bold uppercase tracking-wider text-xs">Phase 3: AI Manifest Discovery</span>
+                            <span class="px-2 py-0.5 rounded bg-surface-900 text-gray-400 text-[10px]">OpenAI Structured Outputs</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white font-sans">`AiService` synthesizes strict `ProjectManifest`</h3>
+                        <p class="text-gray-400 font-sans text-xs">1. Sends directory tree & critical files (<code>package.json</code>, <code>requirements.txt</code>, <code>composer.json</code>) to <code>ChatOpenAI</code>.<br>2. Enforces Zod schema (no .optional(), only .nullable()).<br>3. AI determines language, runtime, packageManager, install command, build command, foreground start command, and listening ports.</p>
+                        <div class="text-[11px] text-cyan-300 bg-surface-950 p-2.5 rounded-lg">
+                            Result: { runtime: "NODE_JS", build: { install: { command: "npm", args: ["install"] }, start: { command: "node", args: ["dist/main.js"] } }, ports: [{ port: 3000 }] }
+                        </div>
+                    </div>
+
+                    <!-- Phase 4 -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-l-indigo-500 space-y-2">
+                        <div class="flex items-center justify-between font-sans">
+                            <span class="text-indigo-400 font-bold uppercase tracking-wider text-xs">Phase 4: Container Provisioning & Hydration</span>
+                            <span class="px-2 py-0.5 rounded bg-surface-900 text-gray-400 text-[10px]">Docker Engine</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white font-sans">`DockerService` creates container with Traefik labels</h3>
+                        <p class="text-gray-400 font-sans text-xs">1. Creates <code>ubuntu:24.04</code> container with 512MB RAM cap, 0.5 CPU quota, 100 PIDs limit, attached to <code>deploy_nest_net</code>.<br>2. Injects dynamic Traefik routing labels: <code>Host(`<id>.localhost`)</code>.<br>3. <code>DeploymentPipelineService</code> streams project ZIP into <code>/workspace</code>.<br>4. Status updates to <code>CONFIGURED</code>.</p>
+                        <div class="text-[11px] text-indigo-300 bg-surface-950 p-2.5 rounded-lg">
+                            Container: /deploy_a9b4a1d6 (ID: 3016a0141418) | Status: CONFIGURED
+                        </div>
+                    </div>
+
+                    <!-- Phase 5 -->
+                    <div class="glass-panel p-5 rounded-xl border-l-4 border-l-emerald-500 space-y-2">
+                        <div class="flex items-center justify-between font-sans">
+                            <span class="text-emerald-400 font-bold uppercase tracking-wider text-xs">Phase 5: Execution, Security & Traefik Routing</span>
+                            <span class="px-2 py-0.5 rounded bg-surface-900 text-gray-400 text-[10px]">Universal Strategy</span>
+                        </div>
+                        <h3 class="text-sm font-semibold text-white font-sans">`DeploymentProcessor` executes build & starts foreground app</h3>
+                        <p class="text-gray-400 font-sans text-xs">1. <code>ManifestSecurityValidator</code> validates commands against blocklists.<br>2. <code>UniversalDeploymentStrategy</code> executes install & build via array tokens in <code>/workspace</code>.<br>3. Starts server detached via <code>nohup</code> redirecting output to <code>/workspace/app.log</code>.<br>4. Traefik automatically discovers port and serves live URL: <code>http://<id>.localhost</code>.<br>5. Status updates to <code>RUNNING</code>.</p>
+                        <div class="text-[11px] text-emerald-300 bg-surface-950 p-2.5 rounded-lg">
+                            Live URL: http://a9b4a1d64314426d94cfd1ffb53e5d5f.localhost (Status: RUNNING)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 3: DATABASE RECORDS & STATE MACHINE -->
+            <div id="view-records" class="main-view hidden space-y-8">
+                <div class="glass-panel p-6 lg:p-8 rounded-2xl border border-white/5 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-300 text-xs font-semibold">
+                        <span>📊</span> State Machine & Record Tracking
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Database Records Lifecycle & Transition Schema</h2>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        How every deployment record in PostgreSQL (`deployments`, `deployment_logs`, `deployment_secrets`, `messages`) is created, updated, and persisted across its lifetime.
+                    </p>
+                </div>
+
+                <!-- State Transition Table -->
+                <div class="overflow-x-auto rounded-xl border border-white/5">
+                    <table class="w-full text-left text-xs">
+                        <thead class="bg-surface-900 text-gray-400 border-b border-white/5 font-mono">
+                            <tr>
+                                <th class="p-3">State (`DeploymentStatus`)</th>
+                                <th class="p-3">Triggered By</th>
+                                <th class="p-3">Database Fields Modified</th>
+                                <th class="p-3">Next Available State</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-white/5 text-gray-300 font-mono text-[11px]">
+                            <tr><td class="p-3 text-gray-400 font-bold">PENDING</td><td class="p-3">ZIP Upload / Project Create</td><td class="p-3">id, projectId, userId, status=PENDING</td><td class="p-3 text-amber-300">EXTRACTING</td></tr>
+                            <tr><td class="p-3 text-amber-400 font-bold">EXTRACTING</td><td class="p-3">IngestionProcessor Start</td><td class="p-3">status=EXTRACTING, ingestionStatus=EXTRACTING</td><td class="p-3 text-indigo-300">ANALYZING</td></tr>
+                            <tr><td class="p-3 text-indigo-400 font-bold">ANALYZING</td><td class="p-3">AST Parser & ChromaDB Chunking</td><td class="p-3">status=ANALYZING, ingestionStatus=INDEXING</td><td class="p-3 text-purple-300">CONFIGURED / FAILED</td></tr>
+                            <tr><td class="p-3 text-purple-400 font-bold">CONFIGURED</td><td class="p-3">AiService Manifest Generated</td><td class="p-3">containerId, containerName, projectManifest (JSON)</td><td class="p-3 text-blue-300">BUILDING</td></tr>
+                            <tr><td class="p-3 text-blue-400 font-bold">BUILDING</td><td class="p-3">DeploymentProcessor (START_APP)</td><td class="p-3">status=BUILDING, port=3000</td><td class="p-3 text-cyan-300">STARTING / FAILED</td></tr>
+                            <tr><td class="p-3 text-cyan-400 font-bold">STARTING</td><td class="p-3">UniversalStrategy Build Complete</td><td class="p-3">status=STARTING</td><td class="p-3 text-emerald-300">RUNNING / FAILED</td></tr>
+                            <tr><td class="p-3 text-emerald-400 font-bold">RUNNING</td><td class="p-3">Server foreground started detached</td><td class="p-3">status=RUNNING, startedAt=NOW(), deployedUrl</td><td class="p-3 text-yellow-300">STOPPING</td></tr>
+                            <tr><td class="p-3 text-yellow-400 font-bold">STOPPING</td><td class="p-3">StopDeploymentTool / User Stop</td><td class="p-3">status=STOPPING</td><td class="p-3 text-gray-300">STOPPED</td></tr>
+                            <tr><td class="p-3 text-gray-300 font-bold">STOPPED</td><td class="p-3">pkill completed</td><td class="p-3">status=STOPPED, stoppedAt=NOW()</td><td class="p-3 text-blue-300">BUILDING (Restart)</td></tr>
+                            <tr><td class="p-3 text-red-400 font-bold">FAILED</td><td class="p-3">Any build/runtime/syntax error</td><td class="p-3">status=FAILED, errorMessage, AI chat message inserted</td><td class="p-3 text-blue-300">BUILDING (Retry)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SECTION 4: PRODUCTION HARDENING & SCALING -->
+            <div id="view-production" class="main-view hidden space-y-8">
+                <div class="glass-panel p-6 lg:p-8 rounded-2xl border border-white/5 space-y-3">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-500/10 border border-teal-500/20 text-teal-300 text-xs font-semibold">
+                        <span>🚀</span> Production Hardening & Scaling
+                    </div>
+                    <h2 class="text-2xl font-extrabold text-white tracking-tight">Enterprise Scaling, Security & High Availability Guide</h2>
+                    <p class="text-xs text-gray-300 leading-relaxed">
+                        Step-by-step checklist to scale this platform across multiple server nodes, harden the Docker Daemon, automate Wildcard SSL certificates, and speed up deployments with pre-baked base images.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-wider">1. Rootless Docker Daemon</div>
+                        <p class="text-gray-300">Run Docker without root privileges on Linux hosts or isolate deployments within dedicated Kubernetes Agent pods. This ensures that even if user code attempts a kernel escape, it cannot compromise the host operating system.</p>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-wider">2. Pre-baked Multi-Runtime Images</div>
+                        <p class="text-gray-300">Instead of running <code>apt-get</code> during container hydration, build a custom base image (e.g. <code>deploy-base:latest</code>) with Node 20, Python 3.11, PHP 8.2, Go, and build-essential pre-installed. Reduces deployment time from 45s to <strong>under 2 seconds</strong>.</p>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-wider">3. Traefik Wildcard SSL (Let's Encrypt)</div>
+                        <p class="text-gray-300">Configure Traefik ACME with Cloudflare / Route53 DNS challenge. Every created subdomain (<code>*.apps.yourdomain.com</code>) will automatically receive valid HTTPS certificates with zero manual intervention.</p>
+                    </div>
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                        <div class="text-xs font-bold text-teal-400 uppercase tracking-wider">4. Socket.IO Redis Adapter</div>
+                        <p class="text-gray-300">Scale the NestJS HTTP & WebSocket layer across multiple container nodes by attaching <code>@socket.io/redis-adapter</code> to <code>DeploymentsGateway</code>, broadcasting real-time logs seamlessly across instances.</p>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Master Clean JavaScript Rendering Logic -->
+    <script>
+        const servicesRegistry = {
+            'docker-service': {
+                title: 'DockerService (Dockerode Engine Orchestration)',
+                icon: '🐳',
+                file: 'src/docker/docker.service.ts',
+                whatIsUse: 'Provisions and controls isolated Linux containers, sets hardware limits (CPU, RAM, PID), executes structured commands, and streams interactive bash TTY sessions.',
+                whyIsUsed: 'User code cannot be executed directly on the host machine due to security and multi-tenant isolation requirements. Docker containers isolate filesystem, memory, CPU, and networking completely.',
+                howHelping: 'Enables any user project (Node.js, Python, PHP, Go, etc.) to run safely inside its own container without polluting the host environment with conflicting dependencies.',
+                whatDoing: '1. getDockerInstance(): Connects to host Docker daemon via Unix socket (/var/run/docker.sock) or Windows pipe (//./pipe/docker_engine).\n2. createWorkspaceContainer(): Spawns an ubuntu:24.04 container with 512MB RAM, 50,000 CPU quota (0.5 core), 100 PIDs limit, attached to deploy_nest_net.\n3. execCommand(containerId, cmd, workingDir): Executes spawn-style array commands inside /workspace, multiplexing stdout/stderr streams via modem.demuxStream.\n4. attachInteractiveTerminal(): Attaches a raw duplex stream to Socket.IO for the browser xterm.js SSH terminal.',
+                codeSnippet: 'async createWorkspaceContainer(containerName: string, port: number, deploymentId: string) {\n  const cleanDeploymentId = deploymentId.replace(/-/g, "");\n  return await this.docker.createContainer({\n    Image: "ubuntu:24.04",\n    name: containerName,\n    WorkingDir: "/workspace",\n    Cmd: ["/bin/bash"],\n    Tty: true,\n    Labels: {\n      "traefik.enable": "true",\n      [`traefik.http.routers.${containerName}.rule`]: `Host(`${cleanDeploymentId}.localhost`)`,\n      [`traefik.http.services.${containerName}.loadbalancer.server.port`]: `${port}`,\n      "traefik.docker.network": "deploy_nest_net",\n    },\n    HostConfig: {\n      Memory: 536870912, // 512 MB\n      CpuQuota: 50000,   // 0.5 core\n      PidsLimit: 100,    // Anti fork-bomb\n      NetworkMode: "deploy_nest_net",\n    }\n  });\n}',
+                filesLocations: ['src/docker/docker.service.ts', 'src/docker/docker.module.ts'],
+                flow: 'Called by IngestionProcessor (container creation) -> Called by DeploymentPipelineService (file hydration) -> Called by UniversalDeploymentStrategy (npm install / build) -> Called by DeploymentsGateway (live xterm.js TTY).',
+                dependencies: 'dockerode, @types/dockerode',
+                production: 'In production, connect via TLS socket (tcp://host:2376) or rootless Docker. Enforce ReadonlyRootfs with tmpfs volume mounts.',
+                usedIn: ['IngestionProcessor', 'DeploymentPipelineService', 'UniversalDeploymentStrategy', 'DeploymentsGateway', 'ExecuteTerminalCommandTool', 'ViewFileTool'],
+                env: 'No API key needed; connects directly to host Docker socket via /var/run/docker.sock or Windows named pipe.'
+            },
+            'traefik-proxy': {
+                title: 'Traefik Dynamic Edge Router & Load Balancer',
+                icon: '🔀',
+                file: 'docker-compose.traefik.yml',
+                whatIsUse: 'Cloud-native reverse proxy that listens to Docker events and dynamically maps subdomains (e.g., http://<deploymentId>.localhost) to the internal container ports.',
+                whyIsUsed: 'Eliminates the need to manually write Nginx configs or restart proxy servers whenever a new container is deployed.',
+                howHelping: 'Instantly provides each deployment with its own live URL as soon as the container is running, without any manual port mapping or DNS interference.',
+                whatDoing: '1. Watches /var/run/docker.sock for container creation events.\n2. Reads Traefik labels attached to the container by DockerService.\n3. Dynamically generates an HTTP router rule matching Host(`<deploymentId>.localhost`).\n4. Proxies incoming port 80 traffic over the deploy_nest_net bridge network to the container\'s internal listening port (e.g. 3000).',
+                codeSnippet: 'services:\n  traefik:\n    image: traefik:v2.11\n    container_name: traefik\n    command:\n      - "--api.insecure=true"\n      - "--providers.docker=true"\n      - "--providers.docker.exposedbydefault=false"\n      - "--entrypoints.web.address=:80"\n      - "--providers.docker.network=deploy_nest_net"\n    ports:\n      - "80:80"\n      - "8080:8080"\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock:ro\n    networks:\n      - deploy_nest_net',
+                filesLocations: ['docker-compose.traefik.yml', 'src/deployments/deployment-url.service.ts'],
+                flow: 'Browser requests http://<id>.localhost -> Traefik (:80) matches router rule -> Forwards to container IP on port 3000 over deploy_nest_net.',
+                dependencies: 'Traefik v2.11 Docker Image',
+                production: 'Add ACME Let\'s Encrypt resolvers (--certificatesresolvers.myresolver.acme.dnschallenge=true) for automatic Wildcard SSL certificates (*.yourdomain.com).',
+                usedIn: ['DockerService (labels injection)', 'DeploymentUrlService (URL generation)', 'Frontend Views (Live link)'],
+                env: 'Runs as a container. No secret credentials needed for local routing.'
+            },
+            'deployment-url': {
+                title: 'DeploymentUrlService (Subdomain & Link Resolver)',
+                icon: '🌐',
+                file: 'src/deployments/deployment-url.service.ts',
+                whatIsUse: 'Constructs standardized clean subdomain URLs matching the Traefik host routing rules.',
+                whyIsUsed: 'Encapsulates domain string formatting so that changing from .localhost to production domain (*.yourdomain.com) happens in one centralized file.',
+                howHelping: 'Ensures the database and frontend UI always receive the exact live URL format that Traefik routes to.',
+                whatDoing: '1. getLiveUrl(deploymentId): Strips hyphens from deploymentId UUID.\n2. Returns http://<cleanId>.localhost.',
+                codeSnippet: '@Injectable()\nexport class DeploymentUrlService {\n  getLiveUrl(deploymentId: string): string {\n    const cleanId = deploymentId.replace(/-/g, "");\n    return `http://${cleanId}.localhost`;\n  }\n}',
+                filesLocations: ['src/deployments/deployment-url.service.ts'],
+                flow: 'Called by DeploymentProcessor when server is started -> Saved in Prisma Deployment record -> Displayed in Frontend.',
+                dependencies: 'NestJS Common',
+                production: 'In production, return `https://${cleanId}.${process.env.BASE_DOMAIN}`.',
+                usedIn: ['DeploymentProcessor', 'DeploymentsGateway', 'DeploymentPipelineService'],
+                env: 'BASE_DOMAIN (optional in prod)'
+            },
+            'deployments-service': {
+                title: 'DeploymentsService & REST Controller',
+                icon: '📋',
+                file: 'src/deployments/deployments.service.ts',
+                whatIsUse: 'Business logic layer managing deployments, querying execution logs, saving secrets, and broadcasting real-time logs via DeploymentsGateway.',
+                whyIsUsed: 'Decouples HTTP controllers and background queue processors from raw database operations.',
+                howHelping: 'Ensures that every log message is both persisted in PostgreSQL for historical inspection and broadcasted via WebSockets for live streaming.',
+                whatDoing: '1. emitLog(deploymentId, message): Saves log to deployment_logs and emits "deployment:log" to Socket.IO.\n2. findOne(id): Retrieves deployment details, relations, and secrets.\n3. restartDeployment(id): Triggers STOP_APP and START_APP BullMQ sequence.',
+                codeSnippet: 'async emitLog(deploymentId: string, message: string) {\n  await this.prisma.deploymentLog.create({\n    data: { id: uuidv4(), deploymentId, message, timestamp: new Date() }\n  });\n  if (this.gateway) {\n    this.gateway.server.to(deploymentId).emit("deployment:log", { message, timestamp: new Date() });\n  }\n}',
+                filesLocations: ['src/deployments/deployments.service.ts', 'src/deployments/deployments.controller.ts'],
+                flow: 'HTTP Request / Worker Event -> DeploymentsService -> Saves to Prisma & broadcasts to DeploymentsGateway.',
+                dependencies: '@prisma/client, uuid',
+                production: 'Implement Redis buffer batching for emitLog to reduce high-frequency write operations during heavy builds.',
+                usedIn: ['DeploymentsController', 'DeploymentProcessor', 'IngestionProcessor', 'UniversalDeploymentStrategy', 'DeploymentPipelineService'],
+                env: 'DATABASE_URL'
+            },
+            'deployment-processor': {
+                title: 'DeploymentProcessor (BullMQ Worker Host)',
+                icon: '⚙️',
+                file: 'src/deployments/deployment.processor.ts',
+                whatIsUse: 'Background worker that processes deployment lifecycle jobs (START_APP, STOP_APP, RESTART_APP) asynchronously.',
+                whyIsUsed: 'Installing dependencies (npm install) and building apps (npm run build) take minutes. Running them on a queue keeps the NestJS HTTP server non-blocking.',
+                howHelping: 'Executes the deployment pipeline step-by-step, catches any errors, transitions states, and sends AI chat failure notifications automatically.',
+                whatDoing: '1. handleStartApp(): Transitions state to BUILDING, injects secrets, calls UniversalDeploymentStrategy (install -> build -> start), updates state to RUNNING.\n2. handleStopApp(): Executes pkill inside container, updates state to STOPPED.\n3. onFailed(): If any error occurs, records status=FAILED and inserts a polite diagnostic error message into the AI pair-programmer chat.',
+                codeSnippet: 'private async handleStartApp(job: Job<{ deploymentId: string; projectId: string }>) {\n  const { deploymentId } = job.data;\n  await this.updateStatus(deploymentId, DeploymentStatus.BUILDING);\n  await this.universalStrategy.installDependencies(context);\n  await this.universalStrategy.buildApplication(context);\n  await this.universalStrategy.startApplication(context);\n  await this.updateStatus(deploymentId, DeploymentStatus.RUNNING);\n}',
+                filesLocations: ['src/deployments/deployment.processor.ts'],
+                flow: 'Job queued in "deployment" BullMQ queue -> DeploymentProcessor picks up job -> Executes commands in container -> Emits logs -> Updates DB.',
+                dependencies: 'bullmq, @nestjs/bullmq, @prisma/client',
+                production: 'Configure BullMQ concurrency (e.g. 5 concurrent deployments per worker node) and dead-letter queue retries.',
+                usedIn: ['DeploymentsModule', 'StartDeploymentTool', 'StopDeploymentTool', 'RestartDeploymentTool'],
+                env: 'REDIS_HOST, REDIS_PORT, DATABASE_URL'
+            },
+            'universal-strategy': {
+                title: 'UniversalDeploymentStrategy (Multi-Runtime Executor)',
+                icon: '🛡️',
+                file: 'src/deployments/strategies/universal-deployment.strategy.ts',
+                whatIsUse: 'Executes validated installation, build, and foreground start commands across any programming runtime using spawn-style array arguments inside the container.',
+                whyIsUsed: 'Eliminates shell injection risks and avoids having to create and maintain separate strategy classes for hundreds of different frameworks.',
+                howHelping: 'Allows Python, Node, PHP, Go, and static websites to use the same unified, rock-solid execution pipeline.',
+                whatDoing: '1. Validates commands through ManifestSecurityValidator.\n2. Runs install dependencies (e.g. ["npm", "install"]) inside /workspace.\n3. Runs build application (e.g. ["npm", "run", "build"]) inside /workspace.\n4. Starts foreground server detached via nohup, redirecting output to /workspace/app.log.',
+                codeSnippet: 'async installDependencies(context: DeploymentContext): Promise<void> {\n  const { deploymentId, containerId, manifest, dockerService, deploymentsService } = context;\n  if (!manifest.build.install) return;\n\n  const { command, args } = manifest.build.install;\n  this.securityValidator.validate(manifest);\n\n  const fullCmd = [command, ...args];\n  const res = await dockerService.execCommand(containerId, fullCmd, "/workspace");\n\n  if (res.exitCode !== 0) {\n    const errorMsg = res.stderr || res.stdout || "Unknown error";\n    throw new Error(`Install failed:\\n${errorMsg}`);\n  }\n}',
+                filesLocations: ['src/deployments/strategies/universal-deployment.strategy.ts', 'src/deployments/manifest/manifest-security.validator.ts'],
+                flow: 'DeploymentProcessor calls installDependencies() -> buildApplication() -> startApplication() -> Server runs on container port.',
+                dependencies: 'NestJS Common, DockerService',
+                production: 'Inject CPU/RAM monitoring probes during build phases to abort runaway build processes automatically.',
+                usedIn: ['DeploymentProcessor'],
+                env: 'No special env vars required; executes within Docker container.'
+            },
+            'security-validator': {
+                title: 'ManifestSecurityValidator (Anti-Shell Injection Guard)',
+                icon: '🔒',
+                file: 'src/deployments/manifest/manifest-security.validator.ts',
+                whatIsUse: 'Inspects AI-generated commands and arguments against strict security policies before they are passed to Docker.',
+                whyIsUsed: 'Prevents prompt-injection attacks and LLM hallucinations from executing destructive commands (e.g., rm -rf, sudo, chmod).',
+                howHelping: 'Enforces the core rule: "The AI decides what the project needs; the backend decides what is allowed to execute."',
+                whatDoing: '1. Blocks dangerous host commands: sudo, su, chmod, chown, rm, mkfs, mount, umount, shutdown, reboot, docker, kubectl, curl, wget, nc, ncat.\n2. Blocks dangerous shell operators in arguments: Pipes (|), Redirects (>, <), Background (&), Semicolons (;), Subshells ($(), ` `).',
+                codeSnippet: 'private checkCommand(command: string, args: string[], stepName: string): void {\n  const baseCommand = command.toLowerCase().trim();\n  if (this.DANGEROUS_COMMANDS.has(baseCommand)) {\n    throw new Error(`Security Validation Failed: Dangerous command "${baseCommand}" is strictly prohibited.`);\n  }\n  for (const part of [command, ...args]) {\n    for (const pattern of this.DANGEROUS_PATTERNS) {\n      if (pattern.test(part)) {\n        throw new Error(`Security Validation Failed: Dangerous shell pattern detected in "${part}".`);\n      }\n    }\n  }\n}',
+                filesLocations: ['src/deployments/manifest/manifest-security.validator.ts'],
+                flow: 'Invoked by UniversalDeploymentStrategy before any command execution -> Throws immediate error on violation -> Halts execution.',
+                dependencies: 'NestJS Common',
+                production: 'Keep regex rules updated and add static analysis on configuration files before build.',
+                usedIn: ['UniversalDeploymentStrategy'],
+                env: 'Pure in-memory validator; no credentials required.'
+            },
+            'pipeline-service': {
+                title: 'DeploymentPipelineService (Workspace Hydration)',
+                icon: '🏗️',
+                file: 'src/deployments/deployment-pipeline.service.ts',
+                whatIsUse: 'Hydrates the container workspace with the project files downloaded from S3 and injects environment variables.',
+                whyIsUsed: 'Containers start with a blank filesystem. This service pulls the archive, unpacks it into /workspace, and organizes folder structures.',
+                howHelping: 'Prepares the container environment so that when npm install or pip install runs, all files are in place.',
+                whatDoing: '1. Fetches pre-signed download URL from S3Service.\n2. Installs unzip, wget, curl in container using apt-get with DEBIAN_FRONTEND=noninteractive.\n3. Downloads ZIP directly into /workspace/project.zip.\n4. Extracts archive and cleans up ZIP.\n5. Injects environment variables into /workspace/.env.',
+                codeSnippet: 'async hydrateWorkspace(deploymentId: string, containerId: string, projectUrl: string) {\n  const presignedUrl = await this.s3Service.getPresignedDownloadUrl(projectUrl);\n  await this.dockerService.execCommand(containerId, ["bash", "-c", "mkdir -p /workspace"]);\n  await this.dockerService.execCommand(containerId, ["bash", "-c", `wget -O /workspace/project.zip "${presignedUrl}"`]);\n  await this.dockerService.execCommand(containerId, ["bash", "-c", "unzip -q /workspace/project.zip -d /workspace"]);\n  await this.dockerService.execCommand(containerId, ["bash", "-c", "rm -f /workspace/project.zip"]);\n}',
+                filesLocations: ['src/deployments/deployment-pipeline.service.ts'],
+                flow: 'Called by IngestionProcessor after container creation -> Streams ZIP into container -> Sets up /workspace.',
+                dependencies: 'NestJS Common, S3Service, DockerService',
+                production: 'In production, use pre-built base images with wget/unzip pre-installed to make hydration instantaneous.',
+                usedIn: ['IngestionProcessor', 'DeploymentProcessor'],
+                env: 'S3_ENDPOINT, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY'
+            },
+            'secrets-service': {
+                title: 'SecretsService (Environment Secret Manager)',
+                icon: '🔑',
+                file: 'src/deployments/secrets.service.ts',
+                whatIsUse: 'Manages creation, retrieval, and deletion of encrypted environment variables per deployment.',
+                whyIsUsed: 'Applications require environment variables (API keys, database URLs). Secrets must be stored securely and injected into the container.',
+                howHelping: 'Encrypts secrets with AES-256 before saving to PostgreSQL and decrypts them only when writing to /workspace/.env in the container.',
+                whatDoing: '1. create(): Encrypts key-value pair and stores in deployment_secrets table.\n2. findAll(): Retrieves and decrypts all secrets for a deployment.\n3. delete(): Removes secret from database.',
+                codeSnippet: 'async create(deploymentId: string, key: string, value: string) {\n  const encryptedValue = this.cryptoService.encrypt(value);\n  return this.prisma.deploymentSecret.upsert({\n    where: { deploymentId_key: { deploymentId, key } },\n    update: { value: encryptedValue },\n    create: { deploymentId, key, value: encryptedValue }\n  });\n}',
+                filesLocations: ['src/deployments/secrets.service.ts'],
+                flow: 'User defines secrets in UI -> Encrypted by CryptoService -> Stored in Prisma -> Injected into /workspace/.env by DeploymentPipelineService.',
+                dependencies: 'PrismaClient, CryptoService',
+                production: 'Integrate HashiCorp Vault or AWS Secrets Manager for enterprise secret rotation.',
+                usedIn: ['DeploymentsController', 'DeploymentPipelineService'],
+                env: 'ENCRYPTION_SECRET'
+            },
+            'deployments-gateway': {
+                title: 'DeploymentsGateway & In-Browser Interactive Terminal',
+                icon: '💻',
+                file: 'src/deployments/deployments.gateway.ts',
+                whatIsUse: 'Socket.IO WebSocket Gateway providing real-time deployment log streaming and a bidirectional in-browser SSH-like interactive bash TTY terminal.',
+                whyIsUsed: 'Developers need live feedback during builds and the ability to interactively debug their container environment directly in the browser.',
+                howHelping: 'Offers an unparalleled developer experience: live streaming colored logs, auto-reconnect, dynamic terminal window resizing, and keyboard interactivity.',
+                whatDoing: '1. Manages Socket.IO rooms per deploymentId.\n2. Hydrates past logs immediately on connection (deployment:logs:initial).\n3. Broadcasts real-time logs emitted during build and start steps (deployment:log).\n4. Spawns interactive bash TTY session inside container and streams input/output bi-directionally (startTerminal, terminalInput, terminalOutput, terminalResize).',
+                codeSnippet: '@SubscribeMessage("startTerminal")\nasync handleStartTerminal(@MessageBody() data: { deploymentId: string; cols: number; rows: number }, @ConnectedSocket() client: Socket) {\n  const deployment = await this.prisma.deployment.findUnique({ where: { id: data.deploymentId } });\n  await this.dockerService.attachInteractiveTerminal(\n    deployment.containerId,\n    (output) => { client.emit("terminalOutput", output); },\n    () => { client.emit("terminalOutput", "\\r\\n[Session closed]\\r\\n"); }\n  );\n}',
+                filesLocations: ['src/deployments/deployments.gateway.ts', 'views/deployment.ejs'],
+                flow: 'Browser xterm.js connects to Socket.IO -> Joins deployment room -> Receives streaming logs -> User toggles SSH -> Spawns interactive bash session.',
+                dependencies: '@nestjs/websockets, @nestjs/platform-socket.io, socket.io, xterm.js',
+                production: 'Enable Redis Socket.IO adapter (@socket.io/redis-adapter) to broadcast logs across multiple load-balanced NestJS instances.',
+                usedIn: ['DeploymentsService (log emission)', 'Frontend Views (xterm.js)'],
+                env: 'Communicates on the main HTTP/WebSocket port.'
+            },
+            'ingestion-processor': {
+                title: 'IngestionProcessor (RAG & Ingestion Worker)',
+                icon: '📦',
+                file: 'src/ingestion/ingestion.processor.ts',
+                whatIsUse: 'Worker host processing the ingestion queue: extracts ZIP files, parses directory trees, chunks code for ChromaDB, queries LLM for manifest, and provisions containers.',
+                whyIsUsed: 'Ingesting and vectorizing an entire repository takes heavy CPU and memory. Running it on BullMQ keeps the main thread unblocked.',
+                howHelping: 'Automates the entire onboarding of new codebases from raw ZIP to a running, configured container waiting for deployment.',
+                whatDoing: '1. Sets status to EXTRACTING.\n2. ProjectParserService downloads & extracts ZIP.\n3. VectorDbService chunks all code and pushes embeddings to ChromaDB.\n4. AiService analyzes critical files and outputs ProjectManifest.\n5. DockerService creates container with Traefik labels.\n6. Sets status to CONFIGURED.',
+                codeSnippet: 'async process(job: Job<IngestProjectPayload>): Promise<any> {\n  const { deploymentId, s3Url } = job.data;\n  extractDir = await this.parser.downloadAndExtract(s3Url, deploymentId);\n  const { files, tree } = await this.parser.parseDirectory(extractDir);\n  await this.vectorDb.storeEmbeddings(allChunks, deploymentId);\n  const manifest = await this.aiService.extractManifest(tree, criticalFilesStr);\n  const container = await this.dockerService.createWorkspaceContainer(containerName, targetPort, deploymentId);\n  await this.pipelineService.hydrateWorkspace(deploymentId, container.id, s3Url);\n  await this.updateStatus(deploymentId, DeploymentStatus.CONFIGURED);\n}',
+                filesLocations: ['src/ingestion/ingestion.processor.ts'],
+                flow: 'Job queued by ProjectsController -> IngestionProcessor parses, chunks, indexes in Chroma, gets AI manifest, spawns container -> State=CONFIGURED.',
+                dependencies: 'bullmq, @nestjs/bullmq, @prisma/client',
+                production: 'Set resource limits on the worker container to prevent memory exhaustion during huge ZIP file decompression.',
+                usedIn: ['IngestionModule'],
+                env: 'REDIS_HOST, REDIS_PORT, CHROMA_PATH, S3_ENDPOINT, OPENROUTER_API_KEY'
+            },
+            'project-parser': {
+                title: 'ProjectParserService (AST Tree Analyzer)',
+                icon: '🌳',
+                file: 'src/ingestion/project-parser.service.ts',
+                whatIsUse: 'Traverses unpacked project directories, filters out build artifacts and lockfiles, and reads source files into memory.',
+                whyIsUsed: 'Repositories contain massive folders (node_modules, .git, .next) that would exhaust memory and vector database capacity if not filtered.',
+                howHelping: 'Isolates the genuine human-written source code and configuration files for clean vector indexing and manifest extraction.',
+                whatDoing: '1. downloadAndExtract(): Fetches ZIP via presigned URL and unpacks using adm-zip.\n2. parseDirectory(): Recursively scans directory, filtering out IGNORED_DIRS (node_modules, .git, vendor, dist) and IGNORED_FILES (lockfiles, DS_Store).\n3. Returns { files: ParsedFile[], tree: string }.',
+                codeSnippet: 'private readonly IGNORED_DIRS = new Set([\n  "node_modules", ".git", ".next", "dist", "build", "vendor",\n  ".idea", ".vscode", "__pycache__", ".pytest_cache", "target"\n]);\n\nasync parseDirectory(dirPath: string): Promise<{ files: ParsedFile[]; tree: string }> {\n  // Recursively traverses and collects source code\n}',
+                filesLocations: ['src/ingestion/project-parser.service.ts'],
+                flow: 'Called by IngestionProcessor -> Returns clean files & directory tree.',
+                dependencies: 'adm-zip, @types/adm-zip',
+                production: 'Add max file size limits (e.g. skip single files > 2MB) to protect against binary assets.',
+                usedIn: ['IngestionProcessor'],
+                env: 'S3_ENDPOINT, S3_BUCKET'
+            },
+            'vector-db': {
+                title: 'VectorDbService & ChromaDB Vector Store',
+                icon: '🧠',
+                file: 'src/ingestion/vector-db.service.ts',
+                whatIsUse: 'Stores high-dimensional vector embeddings of source code files to enable Retrieval-Augmented Generation (RAG) for the AI assistant.',
+                whyIsUsed: 'Large codebases cannot fit entirely into an LLM context window. ChromaDB allows semantic search so the AI retrieves only the relevant code snippets.',
+                howHelping: 'Gives the AI precise codebase knowledge so it can diagnose errors, locate port numbers, and suggest fixes with 100% accuracy.',
+                whatDoing: '1. Slices source code into 1000-character chunks with 200-character overlap using RecursiveCharacterTextSplitter.\n2. Generates embeddings using ChromaDB\'s default embedding function.\n3. Creates dedicated collections per deployment (deployment_<id>).\n4. Executes semantic similarity queries when a user asks questions in chat.',
+                codeSnippet: 'async searchCode(query: string, deploymentId: string, limit = 5): Promise<DocumentChunk[]> {\n  const collectionName = `deployment_${deploymentId.replace(/-/g, "_")}`;\n  const collection = await this.client.getOrCreateCollection({ name: collectionName });\n  const results = await collection.query({ queryTexts: [query], nResults: limit });\n  return this.formatResults(results);\n}',
+                filesLocations: ['src/ingestion/vector-db.service.ts', 'src/ingestion/ingestion.processor.ts'],
+                flow: 'IngestionProcessor chunks code -> VectorDbService stores vectors in ChromaDB -> ChatService queries ChromaDB on user prompt -> Relevant code injected into LLM prompt.',
+                dependencies: 'chromadb@3.5.0, @chroma-core/default-embed, @langchain/textsplitters',
+                production: 'Persist ChromaDB storage volume (chroma_data). For enterprise scale, switch to managed Qdrant, Pinecone, or pgvector.',
+                usedIn: ['IngestionProcessor', 'ChatService'],
+                env: 'CHROMA_PATH=http://localhost:8000'
+            },
+            'ai-service': {
+                title: 'AiService (Manifest Discovery & Synthesis)',
+                icon: '🤖',
+                file: 'src/ai/ai.service.ts',
+                whatIsUse: 'Analyzes project directory trees and configuration files to automatically generate a strict, validated ProjectManifest schema via OpenAI Structured Outputs.',
+                whyIsUsed: 'Replaces hardcoded framework detection scripts with an intelligent LLM reasoner capable of understanding any framework (Next.js, FastAPI, Laravel, Go, etc.).',
+                howHelping: 'Determines the exact runtime, install commands, build commands, and listening ports without requiring manual user configuration.',
+                whatDoing: '1. Receives the file tree and critical files (package.json, Dockerfile, requirements.txt, composer.json).\n2. Sends a structured system prompt to ChatOpenAI (gpt-4o-mini).\n3. Enforces strict schema output using withStructuredOutput(ManifestSchema).\n4. Returns a typed ProjectManifest object with guaranteed structure.',
+                codeSnippet: 'async extractManifest(fileTree: string, criticalFiles: string): Promise<ProjectManifest> {\n  const model = new ChatOpenAI({\n    modelName: "openai/gpt-4o-mini",\n    temperature: 0,\n    openAIApiKey: process.env.OPENROUTER_API_KEY,\n    configuration: { baseURL: "https://openrouter.ai/api/v1" }\n  });\n\n  const structuredLlm = model.withStructuredOutput(ManifestSchema);\n  return await structuredLlm.invoke([\n    new SystemMessage("You are an expert DevOps AI. Analyze the project and output a valid manifest."),\n    new HumanMessage(`Tree:\\n${fileTree}\\n\\nFiles:\\n${criticalFiles}`)\n  ]);\n}',
+                filesLocations: ['src/ai/ai.service.ts', 'src/deployments/manifest/manifest.schema.ts'],
+                flow: 'IngestionProcessor sends parsed files -> AiService queries LLM with structured output -> ProjectManifest saved in Prisma -> Container created with detected ports.',
+                dependencies: '@langchain/openai, @langchain/core, zod',
+                production: 'Cache manifest extraction for identical repository commits. Configure model fallback (e.g. GPT-4o-mini -> Gemini-2.5-Flash).',
+                usedIn: ['IngestionProcessor'],
+                env: 'OPENROUTER_API_KEY=sk-or-v1-...'
+            },
+            'ai-tools-registry': {
+                title: 'AiToolRegistry & Agentic Tool Ecosystem',
+                icon: '🛠️',
+                file: 'src/ai-tools/ai-tool.registry.ts',
+                whatIsUse: 'Manages dynamic registration and schema formatting for all 8 agentic tools available to the AI pair-programmer.',
+                whyIsUsed: 'AI models should not make raw database or shell mutations directly. Wrapping capabilities in typed tools ensures safe, observable execution.',
+                howHelping: 'Enables the AI to trigger deployments, restart apps, view files, search the web, and inspect logs conversationally.',
+                whatDoing: 'Registers and exposes 8 specialized tools:\n1. start_deployment: Queues START_APP job in BullMQ.\n2. stop_deployment: Queues STOP_APP job in BullMQ.\n3. restart_deployment: Queues STOP -> START sequence.\n4. get_deployment_status: Queries live database status & container health.\n5. get_deployment_logs: Fetches last 50 execution logs from PostgreSQL.\n6. view_file: Reads files inside /workspace via container exec.\n7. search_web: Researches multi-framework deployment steps on DuckDuckGo.\n8. execute_terminal_command: Runs safe diagnostic commands inside container.',
+                codeSnippet: '@Injectable()\nexport class AiToolRegistry {\n  private tools = new Map<string, AiTool>();\n  registerTool(tool: AiTool) { this.tools.set(tool.name, tool); }\n  getLangChainTools(context: AiToolContext): StructuredTool[] {\n    return Array.from(this.tools.values()).map(tool => {\n      // Maps definition into LangChain structured tool\n    });\n  }\n}',
+                filesLocations: ['src/ai-tools/ai-tool.registry.ts', 'src/ai-tools/ai-tools.module.ts', 'src/ai-tools/deployment/*', 'src/ai-tools/research/*', 'src/ai-tools/terminal/*'],
+                flow: 'ChatService requests tools -> AiToolRegistry provides LangChain tools -> LLM calls tool -> Registry executes tool and returns JSON result.',
+                dependencies: '@langchain/core',
+                production: 'Add telemetry/audit logging on every tool invocation to track AI actions across users.',
+                usedIn: ['ChatService'],
+                env: 'OPENROUTER_API_KEY'
+            },
+            'chat-service': {
+                title: 'ChatService (AI Pair-Programming Assistant)',
+                icon: '💬',
+                file: 'src/chat/chat.service.ts',
+                whatIsUse: 'Powers the conversational pair-programming interface where users interact with the AI to deploy, debug, and monitor their projects.',
+                whyIsUsed: 'Gives developers an interactive natural-language control center instead of forcing them to manually configure complex DevOps scripts.',
+                howHelping: 'Combines vector RAG codebase context + dynamic agentic tools to answer questions and execute actions in real time.',
+                whatDoing: '1. Saves incoming user message to Prisma.\n2. Queries ChromaDB for top 5 relevant source code chunks.\n3. Binds LangChain tools from AiToolRegistry.\n4. Invokes LLM, executes tool calls, and saves AI response to Prisma.\n5. Emits messages over WebSockets to the client.',
+                codeSnippet: 'async sendMessage(deploymentId: string, userId: string, dto: SendMessageDto, file?: Express.Multer.File) {\n  const codeSnippets = await this.vectorDb.searchCode(dto.content, deploymentId, 5);\n  const tools = this.toolRegistry.getLangChainTools({ deploymentId, userId });\n  const modelWithTools = this.model.bindTools(tools);\n  const response = await modelWithTools.invoke(messages);\n  // Executes tools & saves AI message\n}',
+                filesLocations: ['src/chat/chat.service.ts', 'src/chat/chat.controller.ts'],
+                flow: 'User types message in UI -> POST /deployments/:id/chat -> ChatService performs RAG + Tool execution -> Returns AI reply.',
+                dependencies: '@langchain/openai, @langchain/core, @prisma/client',
+                production: 'Implement chat history summarization for conversations exceeding 20 messages to conserve token budget.',
+                usedIn: ['ChatController'],
+                env: 'OPENROUTER_API_KEY, DATABASE_URL, CHROMA_PATH'
+            },
+            'prisma-service': {
+                title: 'PrismaService & PostgreSQL 15 Database',
+                icon: '🗄️',
+                file: 'src/prisma/prisma.service.ts',
+                whatIsUse: 'Type-safe Object-Relational Mapping (ORM) and relational database storage for users, projects, deployments, execution logs, and AI messages.',
+                whyIsUsed: 'Guarantees ACID compliance, structured relations, declarative migrations, and zero runtime type bugs via auto-generated TypeScript models.',
+                howHelping: 'Persists all application state across server restarts and provides fast indexed queries for real-time log hydration and chat contexts.',
+                whatDoing: '1. Manages connection pooling via @prisma/adapter-pg with native pg.Pool.\n2. Tracks deployment lifecycle state machine (PENDING, CONFIGURED, BUILDING, RUNNING, FAILED).\n3. Stores encrypted environment variables in deployment_secrets.\n4. Records timestamped stdout/stderr in deployment_logs.\n5. Persists AI chat conversations and file attachments.',
+                codeSnippet: '@Injectable()\nexport class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {\n  constructor() {\n    const pool = new Pool({ connectionString: process.env.DATABASE_URL });\n    const adapter = new PrismaPg(pool);\n    super({ adapter });\n  }\n\n  async onModuleInit() { await this.$connect(); }\n  async onModuleDestroy() { await this.$disconnect(); }\n}',
+                filesLocations: ['prisma/schema.prisma', 'src/prisma/prisma.service.ts', 'src/prisma/prisma.module.ts'],
+                flow: 'Used by all services across NestJS to perform create, read, update, delete operations on PostgreSQL.',
+                dependencies: '@prisma/client@7.9.1, @prisma/adapter-pg, pg, prisma',
+                production: 'Set connection pooling limits (pg.Pool max: 20), run migrations in CI/CD pipeline via prisma migrate deploy, and enable daily automated WAL backups.',
+                usedIn: ['AuthService', 'UsersService', 'ProjectsService', 'DeploymentsService', 'IngestionProcessor', 'DeploymentProcessor', 'ChatService'],
+                env: 'DATABASE_URL=postgresql://postgres:postgres@localhost:5434/deploy_nest?schema=public'
+            },
+            's3-service': {
+                title: 'S3Service (MinIO / AWS S3 Blob Storage)',
+                icon: '📦',
+                file: 'src/common/services/s3.service.ts',
+                whatIsUse: 'Handles uploading, downloading, and pre-signed URL generation for project ZIP archives and chat attachments.',
+                whyIsUsed: 'Large binary files (ZIP archives, images) must never be stored directly in relational databases.',
+                howHelping: 'Provides secure, high-throughput blob storage with temporary pre-signed URLs that allow containers to download files securely.',
+                whatDoing: '1. onModuleInit(): Checks if bucket exists; creates bucket automatically if missing.\n2. uploadFile(): Uploads buffer to S3 bucket (lets-deploy).\n3. getPresignedDownloadUrl(): Generates temporary 1-hour secure download URLs for Docker container hydration.',
+                codeSnippet: 'async getPresignedDownloadUrl(key: string, expiresIn = 3600): Promise<string> {\n  const command = new GetObjectCommand({ Bucket: this.bucketName, Key: key });\n  return getSignedUrl(this.s3Client, command, { expiresIn });\n}',
+                filesLocations: ['src/common/services/s3.service.ts'],
+                flow: 'User uploads file -> S3Service saves to MinIO -> DeploymentPipelineService downloads via presigned URL into container.',
+                dependencies: '@aws-sdk/client-s3, @aws-sdk/s3-request-presigner',
+                production: 'Configure S3 Lifecycle policies to automatically purge temporary upload files older than 30 days.',
+                usedIn: ['ProjectsController', 'DeploymentPipelineService', 'ProjectParserService', 'ChatService'],
+                env: 'S3_ENDPOINT, S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, S3_FORCE_PATH_STYLE'
+            },
+            'redis-module': {
+                title: 'Redis & BullMQ Queue Configuration',
+                icon: '⚡',
+                file: 'src/redis/redis.module.ts',
+                whatIsUse: 'Configures shared Redis connection parameters and registers BullMQ queue modules across the NestJS application.',
+                whyIsUsed: 'Centralizes Redis connection settings so that queues, rate-limiters, and cache stores share a single resilient connection pool.',
+                howHelping: 'Powers the ingestion and deployment queues with low latency and zero message loss.',
+                whatDoing: '1. Connects to Redis 7 host & port.\n2. Registers "ingestion" and "deployment" queues.\n3. Exposes BullMQ module to workers and producers.',
+                codeSnippet: 'BullModule.forRoot({\n  connection: {\n    host: ENV.REDIS_HOST,\n    port: ENV.REDIS_PORT,\n  }\n})',
+                filesLocations: ['src/redis/redis.module.ts', 'src/config/settings.ts'],
+                flow: 'Bootstrapped at application start -> Injected into IngestionModule and DeploymentsModule.',
+                dependencies: 'bullmq, @nestjs/bullmq, ioredis',
+                production: 'Enable Redis password authentication and TLS in production.',
+                usedIn: ['IngestionModule', 'DeploymentsModule'],
+                env: 'REDIS_HOST=localhost, REDIS_PORT=6379'
+            },
+            'auth-service': {
+                title: 'AuthService & JWT Identity Subsystem',
+                icon: '🔑',
+                file: 'src/auth/auth.service.ts',
+                whatIsUse: 'Handles user registration, bcrypt password hashing, dual-token JWT generation (Access + Refresh), and session protection.',
+                whyIsUsed: 'Provides stateless, secure authentication across all REST endpoints and WebSockets with zero database overhead on standard requests.',
+                howHelping: 'Secures projects, deployments, secrets, and pair-programming chats so only the authorized user can access or modify them.',
+                whatDoing: '1. signup(): Hashes password with bcrypt and creates User record.\n2. login(): Validates credentials, signs 7-day Access Token & 7-day Refresh Token, encrypts Refresh Token with AES-256 and saves to DB.\n3. AuthGuard: Extracts Bearer token from header and validates cryptographic signature without DB lookups.',
+                codeSnippet: 'private async getTokens(userId: string, email: string) {\n  const [accessToken, refreshToken] = await Promise.all([\n    this.jwtService.signAsync({ sub: userId, email }, { secret: ENV.JWT_ACCESS_SECRET, expiresIn: "7d" }),\n    this.jwtService.signAsync({ sub: userId, email }, { secret: ENV.JWT_REFRESH_SECRET, expiresIn: "7d" }),\n  ]);\n  return { accessToken, refreshToken };\n}',
+                filesLocations: ['src/auth/auth.service.ts', 'src/auth/auth.controller.ts', 'src/auth/guards/auth.guard.ts'],
+                flow: 'POST /auth/login -> Returns JWT -> Client saves in localStorage -> Injects Bearer token in subsequent requests -> AuthGuard verifies signature.',
+                dependencies: '@nestjs/jwt, bcrypt, class-validator',
+                production: 'Store refresh tokens in secure HttpOnly SameSite=Strict cookies. Implement rate limiting on /auth/login to protect against brute-force attacks.',
+                usedIn: ['AuthController', 'AuthGuard', 'ProjectsController', 'DeploymentsController', 'ChatController'],
+                env: 'JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, ENCRYPTION_SECRET'
+            },
+            'crypto-service': {
+                title: 'CryptoService (AES-256-CBC Encryption Engine)',
+                icon: '🔐',
+                file: 'src/common/services/crypto.service.ts',
+                whatIsUse: 'Provides symmetric encryption and decryption at rest for refresh tokens and user environment secrets.',
+                whyIsUsed: 'Protects sensitive credentials stored in PostgreSQL in case of unauthorized database dump access.',
+                howHelping: 'Ensures zero plaintext exposure of user API keys and refresh tokens in the database.',
+                whatDoing: '1. encrypt(text): Generates random 16-byte IV, encrypts with AES-256-CBC using ENCRYPTION_SECRET, returns iv:ciphertext.\n2. decrypt(encryptedText): Extracts IV, decrypts ciphertext back into original plaintext.',
+                codeSnippet: '@Injectable()\nexport class CryptoService {\n  private readonly algorithm = "aes-256-cbc";\n  private readonly key = Buffer.from(ENV.ENCRYPTION_SECRET, "utf-8");\n\n  encrypt(text: string): string {\n    const iv = crypto.randomBytes(16);\n    const cipher = crypto.createCipheriv(this.algorithm, this.key, iv);\n    let encrypted = cipher.update(text, "utf8", "hex") + cipher.final("hex");\n    return `${iv.toString("hex")}:${encrypted}`;\n  }\n}',
+                filesLocations: ['src/common/services/crypto.service.ts'],
+                flow: 'Called by AuthService on token generation & SecretsService on secret creation -> Encrypts data before DB save.',
+                dependencies: 'Node.js native crypto',
+                production: 'Enforce exactly 32-character high-entropy ENCRYPTION_SECRET in production.',
+                usedIn: ['AuthService', 'SecretsService'],
+                env: 'ENCRYPTION_SECRET'
+            },
+            'users-service': {
+                title: 'UsersService (User Entity Management)',
+                icon: '👤',
+                file: 'src/users/users.service.ts',
+                whatIsUse: 'Encapsulates database queries for User creation, lookup by email/ID, and safe refresh token updates.',
+                whyIsUsed: 'Prevents direct database coupling in controllers and guards.',
+                howHelping: 'Uses updateMany to safely update refresh tokens even if records were cleared during development resets.',
+                whatDoing: '1. create(data): Inserts new User into database.\n2. findByEmail(email): Finds user by unique email.\n3. updateRefreshToken(userId, token): Uses updateMany to safely update token without throwing P2025 errors.',
+                codeSnippet: 'async updateRefreshToken(userId: string, encryptedRefreshToken: string | null) {\n  return this.prisma.user.updateMany({\n    where: { id: userId },\n    data: { encryptedRefreshToken },\n  });\n}',
+                filesLocations: ['src/users/users.service.ts', 'src/users/users.module.ts'],
+                flow: 'Called by AuthService during signup, login, and logout.',
+                dependencies: '@prisma/client',
+                production: 'Add soft-delete capabilities (deletedAt) for user accounts.',
+                usedIn: ['AuthService'],
+                env: 'DATABASE_URL'
+            }
+        };
+
+        function setMainCategory(category) {
+            document.querySelectorAll('.main-tab-btn').forEach(b => b.classList.remove('active'));
+            const activeTabBtn = document.getElementById('tab-btn-' + category);
+            if (activeTabBtn) activeTabBtn.classList.add('active');
+
+            document.querySelectorAll('.main-view').forEach(v => v.classList.add('hidden'));
+            
+            const sidebar = document.getElementById('services-sidebar');
+            if (category === 'services') {
+                if (sidebar) sidebar.style.display = 'block';
+                const view = document.getElementById('view-services');
+                if (view) view.classList.remove('hidden');
+            } else {
+                if (sidebar) sidebar.style.display = 'none';
+                const view = document.getElementById('view-' + category);
+                if (view) view.classList.remove('hidden');
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function escapeHtml(unsafe) {
+            return (unsafe || '').toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function selectService(serviceKey) {
+            document.querySelectorAll('.service-nav-btn').forEach(b => {
+                b.classList.toggle('active', b.getAttribute('data-service') === serviceKey);
+            });
+
+            const data = servicesRegistry[serviceKey];
+            if (!data) return;
+
+            const target = document.getElementById('service-card-target');
+            if (!target) return;
+
+            let filesListHtml = '';
+            data.filesLocations.forEach(f => {
+                filesListHtml += '<li>• ' + escapeHtml(f) + '</li>';
+            });
+
+            let usedInHtml = '';
+            data.usedIn.forEach(u => {
+                usedInHtml += '<span class="px-2.5 py-1 rounded bg-surface-950 text-purple-300 border border-purple-500/20">' + escapeHtml(u) + '</span>';
+            });
+
+            target.innerHTML = `
+                <div class="glass-panel p-6 lg:p-8 rounded-2xl border border-white/5 space-y-3 mb-6">
+                    <div class="flex items-center gap-3">
+                        <span class="text-3xl">${data.icon}</span>
+                        <div>
+                            <h2 class="text-2xl font-bold text-white tracking-tight">${escapeHtml(data.title)}</h2>
+                            <p class="text-xs text-brand-300 font-mono">${escapeHtml(data.file)}</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-6 text-sm text-gray-300 leading-relaxed font-sans">
+                    
+                    <!-- Q1 & Q2 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                            <div class="text-xs font-bold text-brand-400 uppercase tracking-wider">1. What is its Use?</div>
+                            <p class="text-xs text-gray-300">${escapeHtml(data.whatIsUse)}</p>
+                        </div>
+                        <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                            <div class="text-xs font-bold text-cyan-400 uppercase tracking-wider">2. Why is it Used?</div>
+                            <p class="text-xs text-gray-300">${escapeHtml(data.whyIsUsed)}</p>
+                        </div>
+                    </div>
+
+                    <!-- Q3 & Q4 -->
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-3">
+                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider">3. How is it Helping in this Project?</div>
+                        <p class="text-xs text-gray-300">${escapeHtml(data.howHelping)}</p>
+                        
+                        <div class="text-xs font-bold text-indigo-400 uppercase tracking-wider pt-2">4. What is it Actually Doing in Code?</div>
+                        <div class="text-xs text-gray-400 whitespace-pre-line font-mono bg-surface-950 p-3 rounded-lg border border-white/5">${escapeHtml(data.whatDoing)}</div>
+                    </div>
+
+                    <!-- Code Snippet -->
+                    <div class="code-box p-4 rounded-xl">
+                        <div class="flex justify-between items-center text-xs text-gray-400 pb-2 border-b border-white/5 font-mono">
+                            <span>Core Implementation Snippet</span>
+                            <span>TypeScript</span>
+                        </div>
+                        <pre class="text-xs text-emerald-300 pt-3 overflow-x-auto"><code>${escapeHtml(data.codeSnippet)}</code></pre>
+                    </div>
+
+                    <!-- Q5, Q6, Q7, Q8 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider">5. File & Folder Locations</div>
+                            <ul class="text-xs text-gray-400 font-mono space-y-1">
+                                ${filesListHtml}
+                            </ul>
+
+                            <div class="text-xs font-bold text-amber-400 uppercase tracking-wider pt-3">6. Dependencies Installed (\`package.json\`)</div>
+                            <p class="text-xs text-brand-300 font-mono">${escapeHtml(data.dependencies)}</p>
+                        </div>
+
+                        <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-2">
+                            <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider">7. End-to-End Workflow / Data Flow</div>
+                            <p class="text-xs text-gray-300">${escapeHtml(data.flow)}</p>
+
+                            <div class="text-xs font-bold text-emerald-400 uppercase tracking-wider pt-3">8. Production Hardening & Scaling</div>
+                            <p class="text-xs text-gray-400">${escapeHtml(data.production)}</p>
+                        </div>
+                    </div>
+
+                    <!-- Q9, Q10, Q11 -->
+                    <div class="glass-panel p-5 rounded-xl border border-white/5 space-y-3">
+                        <div class="text-xs font-bold text-purple-400 uppercase tracking-wider">9. Where is it Referenced Across the Project?</div>
+                        <div class="flex flex-wrap gap-2 text-xs font-mono">
+                            ${usedInHtml}
+                        </div>
+
+                        <div class="text-xs font-bold text-purple-400 uppercase tracking-wider pt-2">10. Environment Variables & Credentials Required</div>
+                        <div class="text-xs text-yellow-300 font-mono bg-surface-950 p-2.5 rounded-lg border border-white/5">${escapeHtml(data.env)}</div>
+                    </div>
+
+                </div>
+            `;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function filterSidebarServices() {
+            const query = document.getElementById('service-search-input').value.toLowerCase();
+            document.querySelectorAll('.service-nav-btn').forEach(btn => {
+                const text = btn.innerText.toLowerCase();
+                btn.style.display = text.includes(query) ? 'flex' : 'none';
+            });
+        }
+
+        // Initialize default view on load
+        window.addEventListener('DOMContentLoaded', () => {
+            selectService('docker-service');
+        });
+        selectService('docker-service');
+    </script>
+</body>
+</html>

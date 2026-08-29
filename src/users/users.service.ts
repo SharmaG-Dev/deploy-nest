@@ -22,7 +22,7 @@ export class UsersService {
     userId: string,
     encryptedRefreshToken: string | null,
   ) {
-    return this.prisma.user.update({
+    return this.prisma.user.updateMany({
       where: { id: userId },
       data: { encryptedRefreshToken },
     });

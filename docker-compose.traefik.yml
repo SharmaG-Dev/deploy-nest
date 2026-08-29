@@ -1,0 +1,28 @@
+
+
+services:
+  traefik:
+    image: traefik:v2.11
+    container_name: traefik
+    command:
+      - "--api.insecure=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--providers.docker.network=deploy_nest_net"
+    ports:
+      - "80:80"
+      - "8080:8080"
+    volumes:
+      - type: bind
+        source: /var/run/docker.sock
+        target: /var/run/docker.sock
+        read_only: true
+    networks:
+      - deploy_nest_net
+    restart: unless-stopped
+
+networks:
+  deploy_nest_net:
+    name: deploy_nest_net
+
