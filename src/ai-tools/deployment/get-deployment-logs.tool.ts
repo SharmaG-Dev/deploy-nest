@@ -58,8 +58,8 @@ export class GetDeploymentLogsTool implements AiTool {
       };
     }
 
-    // Limit log size if it's too large to prevent blowing up AI context
-    const maxLogLength = 100000; // ~100KB characters
+    
+    const maxLogLength = 100000; 
     let logs = deployment.logs || '';
     
     if (logs.length > maxLogLength) {

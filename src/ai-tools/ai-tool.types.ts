@@ -20,5 +20,5 @@ export interface AiToolResult<T = any> {
 export interface AiToolDefinition {
   name: string;
   description: string;
-  inputSchema: any; // Typically a JSON Schema object for LLM function calling
+  inputSchema: any; 
 }

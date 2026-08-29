@@ -5,11 +5,14 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ProjectParserService } from './project-parser.service';
 import { VectorDbService } from './vector-db.service';
 import { AiService } from '../ai/ai.service';
-import { IngestionStatus } from '@prisma/client';
+import { IngestionStatus, DeploymentStatus, MessageSender } from '@prisma/client';
 import { IngestProjectPayload, DocumentChunk } from '../types';
-import { DeploymentsGateway } from '../deployments/deployments.gateway';
+import { Inject, forwardRef } from '@nestjs/common';
+import { DeploymentsService } from '../deployments/deployments.service';
 
-@Processor('ingestion')
+import { SETTINGS } from '../config/settings';
+
+@Processor(SETTINGS.QUEUES.INGESTION)
 export class IngestionProcessor extends WorkerHost {
   private readonly logger = new Logger(IngestionProcessor.name);
 
@@ -18,7 +21,8 @@ export class IngestionProcessor extends WorkerHost {
     private parser: ProjectParserService,
     private vectorDb: VectorDbService,
     private aiService: AiService,
-    private gateway: DeploymentsGateway,
+    @Inject(forwardRef(() => DeploymentsService))
+    private deploymentsService: DeploymentsService,
   ) {
     super();
   }
@@ -26,29 +30,27 @@ export class IngestionProcessor extends WorkerHost {
   async process(job: Job<IngestProjectPayload, any, string>): Promise<any> {
     const { deploymentId, s3Url } = job.data;
     this.logger.log(`Starting ingestion for deployment: ${deploymentId}`);
-    await this.gateway.emitLog(deploymentId, `[System] Starting ingestion process...`);
+    await this.deploymentsService.emitLog(deploymentId, `[System] Starting ingestion process...`);
 
     let extractDir: string | null = null;
     try {
-      await this.updateStatus(deploymentId, IngestionStatus.EXTRACTING);
-      await this.gateway.emitLog(deploymentId, `[Ingestion] Downloading and extracting project files...`);
+      await this.prisma.deployment.update({
+        where: { id: deploymentId },
+        data: { status: DeploymentStatus.EXTRACTING, ingestionStatus: IngestionStatus.EXTRACTING },
+      });
+      await this.deploymentsService.emitLog(deploymentId, `[Ingestion] Downloading and extracting project files...`);
       extractDir = await this.parser.downloadAndExtract(s3Url, deploymentId);
-      await this.updateStatus(deploymentId, IngestionStatus.INDEXING);
-      await this.gateway.emitLog(deploymentId, `[Ingestion] Parsing directory structure...`);
+      
+      await this.prisma.deployment.update({
+        where: { id: deploymentId },
+        data: { status: DeploymentStatus.ANALYZING, ingestionStatus: IngestionStatus.INDEXING },
+      });
+      await this.deploymentsService.emitLog(deploymentId, `[Ingestion] Parsing directory structure...`);
       const { files, tree } = await this.parser.parseDirectory(extractDir);
       this.logger.log(`Parsed ${files.length} valid files for deployment ${deploymentId}`);
-      await this.gateway.emitLog(deploymentId, `[Ingestion] Parsed ${files.length} files successfully.`);
+      await this.deploymentsService.emitLog(deploymentId, `[Ingestion] Parsed ${files.length} files successfully.`);
       const criticalFiles = files.filter(f => ['package.json', 'Dockerfile', 'docker-compose.yml', 'requirements.txt'].includes(f.path.split('/').pop() || ''));
       let criticalFilesStr = criticalFiles.map(f => `--- ${f.path} ---\n${f.content.substring(0, 1000)}`).join('\n\n');
-      const manifestPrompt = `Analyze this project structure and critical files. Write a concise summary of what this project does, its tech stack, and key features.
-      
-Project Tree:
-${tree}
-
-Critical Files:
-${criticalFilesStr}`;
-
-      let projectManifest = manifestPrompt;
 
       const allChunks: DocumentChunk[] = [];
       for (const file of files) {
@@ -58,28 +60,54 @@ ${criticalFilesStr}`;
       
       if (allChunks.length > 0) {
         try {
-          await this.gateway.emitLog(deploymentId, `[VectorDB] Generating and storing embeddings for ${allChunks.length} chunks...`);
+          await this.deploymentsService.emitLog(deploymentId, `[VectorDB] Generating and storing embeddings for ${allChunks.length} chunks...`);
           await this.vectorDb.storeDocuments(deploymentId, allChunks);
-          await this.gateway.emitLog(deploymentId, `[VectorDB] Embeddings stored successfully.`);
+          await this.deploymentsService.emitLog(deploymentId, `[VectorDB] Embeddings stored successfully.`);
         } catch (e) {
           this.logger.warn(`Failed to store vector embeddings: ${e.message}`);
-          await this.gateway.emitLog(deploymentId, `[VectorDB] Warning: Failed to store some embeddings.`);
+          await this.deploymentsService.emitLog(deploymentId, `[VectorDB] Warning: Failed to store some embeddings.`);
+        }
+      }
+
+      await this.deploymentsService.emitLog(deploymentId, `[AI] Analyzing project requirements...`);
+      const analysis = await this.aiService.analyzeProjectRequirements(tree, criticalFilesStr);
+      let nextStatus: DeploymentStatus = DeploymentStatus.CONFIGURED;
+      
+      if (analysis && analysis.envVars && analysis.envVars.filter(e => e.required).length > 0) {
+        nextStatus = DeploymentStatus.CONFIGURATION_REQUIRED;
+        const requiredVars = analysis.envVars.filter(e => e.required);
+        
+        const aiMessage = await this.prisma.message.create({
+          data: {
+            deploymentId,
+            sender: MessageSender.AI,
+            content: `I've analyzed your codebase. It looks like a ${analysis.project?.framework || 'custom'} project.\n\nTo proceed with the deployment, I'll need the following environment variables. Please provide them here:\n- ${requiredVars.map(e => e.name).join('\n- ')}`,
+          },
+          include: { attachments: true }
+        });
+        
+        if (this.deploymentsService.emitNewMessage) {
+          this.deploymentsService.emitNewMessage(deploymentId, aiMessage);
         }
       }
 
       await this.prisma.deployment.update({
         where: { id: deploymentId },
         data: {
+          status: nextStatus,
           ingestionStatus: IngestionStatus.READY,
-          projectManifest: projectManifest,
+          projectManifest: analysis as any,
         }
       });
       this.logger.log(`Ingestion completed for deployment ${deploymentId}`);
-      await this.gateway.emitLog(deploymentId, `[Ingestion] Completed successfully.`);
+      await this.deploymentsService.emitLog(deploymentId, `[Ingestion] Completed successfully.`);
     } catch (error) {
       this.logger.error(`Ingestion failed for deployment ${deploymentId}: ${error.message}`);
-      await this.gateway.emitLog(deploymentId, `[Error] Ingestion failed: ${error.message}`);
-      await this.updateStatus(deploymentId, IngestionStatus.FAILED);
+      await this.deploymentsService.emitLog(deploymentId, `[Error] Ingestion failed: ${error.message}`);
+      await this.prisma.deployment.update({
+        where: { id: deploymentId },
+        data: { status: DeploymentStatus.FAILED, ingestionStatus: IngestionStatus.FAILED },
+      });
       throw error;
     } finally {
       if (extractDir) {

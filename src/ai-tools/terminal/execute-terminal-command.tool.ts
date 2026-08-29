@@ -51,12 +51,13 @@ export class ExecuteTerminalCommandTool implements AiTool {
       return { success: false, error: { code: 'PERMISSION_DENIED', message: 'You do not own this deployment.' } };
     }
 
-    if (deployment.status !== DeploymentStatus.READY) {
+    const allowedStatuses: DeploymentStatus[] = [DeploymentStatus.RUNNING, DeploymentStatus.FAILED, DeploymentStatus.CONFIGURED];
+    if (!allowedStatuses.includes(deployment.status)) {
       return { 
         success: false, 
         error: { 
           code: 'DEPLOYMENT_NOT_READY', 
-          message: `Deployment status is ${deployment.status}. It must be READY to execute commands.` 
+          message: `Deployment status is ${deployment.status}. Terminal commands are typically available in CONFIGURED, RUNNING, or FAILED states.` 
         } 
       };
     }
@@ -68,10 +69,10 @@ export class ExecuteTerminalCommandTool implements AiTool {
     try {
       this.logger.log(`Executing AI command for deployment ${deployment.id}: ${command}`);
       
-      // We pass it to bash -c so that chained commands and env vars work correctly
+      
       const result = await this.dockerService.execCommand(deployment.containerId, ['bash', '-c', command]);
       
-      // Enforce output limits (e.g., 100KB max per stream)
+      
       const maxOutputBytes = 100000;
       let stdout = result.stdout;
       let stderr = result.stderr;

@@ -25,9 +25,7 @@ export class ProjectParserService {
 
   async downloadAndExtract(s3Url: string, deploymentId: string): Promise<string> {
     const urlParts = new URL(s3Url);
-    // e.g. http://localhost:9000/lets-deploy/projects/uuid.zip
     const pathParts = urlParts.pathname.split('/').filter(p => p);
-    // pathParts[0] = bucket, pathParts[1]... = key
     const bucket = pathParts[0];
     const key = pathParts.slice(1).join('/');
 
@@ -81,12 +79,16 @@ export class ProjectParserService {
       'build',
       'venv',
       '__pycache__',
-      '.env',
       'package-lock.json',
       'yarn.lock',
       'pnpm-lock.yaml',
     ];
     return ignoredPatterns.some(pattern => filePath.includes(pattern));
+  }
+
+  isSensitive(fileName: string): boolean {
+    const sensitivePatterns = ['.env', '.pem', '.key', 'id_rsa', 'secret', 'credentials', 'service-account'];
+    return sensitivePatterns.some(pattern => fileName.toLowerCase().includes(pattern));
   }
 
   isBinary(fileName: string): boolean {
@@ -116,11 +118,15 @@ export class ProjectParserService {
           const nextPrefix = prefix + (isLast ? '    ' : '│   ');
           await walk(entryPath, nextPrefix);
         } else if (entry.isFile() && !this.isBinary(entry.name)) {
-          try {
-            const content = await fs.readFile(entryPath, 'utf8');
-            allFiles.push({ path: relativePath, content });
-          } catch (e) {
-            // Might be a binary file read as text, skip
+          if (this.isSensitive(entry.name)) {
+            allFiles.push({ path: relativePath, content: `[SENSITIVE FILE DETECTED - CONTENT OMITTED]` });
+          } else {
+            try {
+              const content = await fs.readFile(entryPath, 'utf8');
+              allFiles.push({ path: relativePath, content });
+            } catch (e) {
+              this.logger.warn(`Failed to read file ${relativePath}: ${e.message}`);
+            }
           }
         }
       }

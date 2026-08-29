@@ -76,17 +76,17 @@ async function resetAll() {
     const Docker = require('dockerode');
     const docker = new Docker();
     
-    // Find all containers with label app=deploy-nest
+    
     const containers = await docker.listContainers({
       all: true,
-      filters: { label: ['app=deploy-nest'] }
+      filters: { label: ['app=shippl'] }
     });
     
     if (containers.length > 0) {
       for (const containerInfo of containers) {
         const container = docker.getContainer(containerInfo.Id);
         try {
-          // Force remove the container (stops it if running)
+          
           await container.remove({ force: true });
           console.log(`✅ Removed container ${containerInfo.Names[0]} (${containerInfo.Id.substring(0, 12)})`);
         } catch (err) {
